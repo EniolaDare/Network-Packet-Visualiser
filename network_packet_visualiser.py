@@ -6,7 +6,9 @@ from io import BytesIO
 import ipaddress
 import math
 import pandas as pd
-from scapy.all import ARP, DNS, ICMP, IP, IPv6, TCP, UDP, PcapReader
+from scapy.all ipipmport ARP, DNS, ICMP, IP, IPv6, TCP, UDP, PcapReader
+
+
 MAX_FILE_BYTES = 25 * 1024 * 1024
 MAX_PACKETS = 20000
 MAX_CAPTURED_PACKET = 262144
@@ -133,7 +135,7 @@ def connection_figure(nodes, links):
     count = len(nodes)
     positions = {ip: (math.cos(2 * math.pi * i / count), math.sin(2 * math.pi * i / count)) for i, ip in enumerate(nodes.IP)}
     xs, ys = ([], [])
-    mid_x, mid_y, descriptions = ([], [], [])
+    mid_x, mid_y, descriptions, angles = ([], [], [], [])
     for edge in links.itertuples():
         x1, y1 = positions[edge.source]
         x2, y2 = positions[edge.destination]
@@ -143,16 +145,19 @@ def connection_figure(nodes, links):
             line_x = [cx + 0.13 * math.cos(t * 2 * math.pi / 24) for t in range(25)]
             line_y = [cy + 0.13 * math.sin(t * 2 * math.pi / 24) for t in range(25)]
             mx, my = (cx + 0.13 * math.cos(angle), cy + 0.13 * math.sin(angle))
+            angle_deg = (90 - math.degrees(angle + math.pi / 2)) % 360
         else:
             line_x, line_y = ([x1, x2], [y1, y2])
             mx, my = (0.6 * x1 + 0.4 * x2, 0.6 * y1 + 0.4 * y2)
+            angle_deg = (90 - math.degrees(math.atan2(y2 - y1, x2 - x1))) % 360
         xs.extend(line_x + [None])
         ys.extend(line_y + [None])
         mid_x.append(mx)
         mid_y.append(my)
+        angles.append(angle_deg)
         descriptions.append(f'{edge.source} → {edge.destination}<br>{edge.bytes:,} bytes · {edge.packets:,} packets')
     fig.add_trace(go.Scatter(x=xs, y=ys, mode='lines', line=dict(color='rgba(130,150,180,0.55)', width=2), hoverinfo='skip'))
-    fig.add_trace(go.Scatter(x=mid_x, y=mid_y, mode='markers', marker=dict(size=9, color='#8496b4'), text=descriptions, hovertemplate='%{text}<extra></extra>'))
+    fig.add_trace(go.Scatter(x=mid_x, y=mid_y, mode='markers', marker=dict(symbol='triangle-up', size=11, color='#8496b4', angle=angles), text=descriptions, hovertemplate='%{text}<extra></extra>'))
     maximum = max(int(nodes.sent_bytes.max()), 1)
     fig.add_trace(go.Scatter(x=[positions[ip][0] for ip in nodes.IP], y=[positions[ip][1] for ip in nodes.IP], mode='markers+text', text=nodes.IP.tolist(), textposition='top center', customdata=nodes[['sent_bytes']].to_numpy(), marker=dict(size=nodes.sent_bytes.tolist(), sizemode='area', sizeref=2 * maximum / 90 ** 2, sizemin=6, color=nodes.sent_bytes.tolist(), colorscale='Blues', line=dict(width=2, color='#55b9ed')), hovertemplate='%{text}<br>Total sent over loaded capture: %{customdata[0]:,} bytes<extra></extra>'))
     fig.update_layout(height=620, showlegend=False, dragmode='pan', margin=dict(l=50, r=50, t=40, b=40), xaxis=dict(visible=False, range=[-1.5, 1.5]), yaxis=dict(visible=False, range=[-1.5, 1.5], scaleanchor='x', scaleratio=1))
