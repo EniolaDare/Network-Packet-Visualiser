@@ -6,7 +6,7 @@ from io import BytesIO
 import ipaddress
 import math
 import pandas as pd
-from scapy.all ipipmport ARP, DNS, ICMP, IP, IPv6, TCP, UDP, PcapReader
+from scapy.all import ARP, DNS, ICMP, IP, IPv6, TCP, UDP, PcapReader
 
 
 MAX_FILE_BYTES = 25 * 1024 * 1024
