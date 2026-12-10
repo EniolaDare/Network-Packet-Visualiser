@@ -36,12 +36,3 @@
 | PB13 | As a user, I want to inspect packet contents in hexadecimal format so that I can view the raw packet data. | 
 | PB14 | As a user, I want to view traffic volume over time so that I can identify changes in network activity. | 
 | PB15 | As a user, I want to export basic packet statistics so that I can use the results elsewhere. | 
-
-## Scope boundaries
-
-The first version will analyse capture files supplied by the user. It will not include:
-
-- Live packet capture.
-- Custom protocol decoding.
-- Advanced TCP stream analysis.
-- Network topology mapping.
