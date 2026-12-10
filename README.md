@@ -14,7 +14,7 @@
 2. Start the application:
 
    ```bash
-   streamlit run main.py
+   streamlit run network_packet_visualiser.py
    ```
 
 ## Product backlog
